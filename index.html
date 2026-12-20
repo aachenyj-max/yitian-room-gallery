@@ -1672,14 +1672,14 @@ function cabinetFront(x){
 }rooms.forEach((n,i)=>{
 const scope=document.getElementById('r'+n).attachShadow({mode:'open'}),$=k=>scope.getElementById(k)
 const tabs={plan:'平面布置',elev:'四向立面',bath:'卫生间',height:'剖面与层高',data:'尺寸总表',evidence:'现场影像'}
-const drawingDepth=465,wetSize=[200,180];const [w,d,b,h,door,win,z,u]=[[320,drawingDepth,...wetSize,210,44,292,65],[520,drawingDepth,...wetSize,57,265,490,65],[375,500,212,192,5,45,330,90],[375,500,212,192,260,45,330,90]][i],left=i===0||i===3,X=left?0:w-b
-const dw=i>=2?110:105;const title=['窗下桌与双床','三床分置','错位床头','齐平床头'][i];
-const corridor=1445, corrPx=i<2?134:154, deepPx=i<2?375:430, spanPx=[260,431,325,325][i]
-const round50=x=>Math.round(x/50)*50, widthMM=round50(corridor*spanPx/corrPx), depthMM=round50(corridor*(375/134+430/154)/2)
-const scaleX=widthMM/(10*w),scaleY=depthMM/(10*d),bathW=i<2?1750:1700,bathD=1550
-const windowMM=round50((z-win)*10*scaleX),doorMM=round50(dw*10*scaleX)
+const drawingDepth=465,wetSize=[200,180];const [w,d,b,h,door,win,z,u]=[[320,drawingDepth,...wetSize,210,44,292,65],[520,drawingDepth,...wetSize,57,265,490,65],[375,500,212,192,5,45,330,90],[375,500,212,192,247,45,330,90]][i],left=i===0||i===3,X=left?0:w-b
+const dw=i>=2?110/0.8933333333333333:105;const title=['窗下桌与双床','三床分置','错位床头','齐平床头'][i];
+const corridor=1445, bay=i<2?7178:6870, px=i<2?614:655, spanPx=[260,431,320,320][i]
+const round50=x=>Math.round(x/50)*50, widthMM=round50(bay*spanPx/px), depthMM=round50((7178*375/614+6870*430/655)/2)
+const scaleX=widthMM/(10*w),scaleY=depthMM/(10*d),bathW=1900,bathD=1700
+const windowMM=round50((z-win)*10*scaleX),doorMM=i<2?round50(dw*10*scaleX):1100
 const fit=(content,x,y=1)=>group(content,'transform="scale('+x+' '+y+')"')
-const basis='走廊按墙面间净宽 1445 mm 校准。'+(i<2?'二':'三')+'楼疏散图上，走廊约 '+corrPx+' 像素，房间进深约 '+deepPx+' 像素，开间约 '+spanPx+' 像素。二、三楼进深统一取 4050 mm。'+(i===0?'主体开间不含外凸卫浴，外凸量待核。':'')+'床及活动家具仅示位置。'
+const basis='参照《海滨_t20V3.dwg》窗侧柱中心距约 '+bay+' mm，配准疏散图估算开间。两层进深统一取 4450 mm。'+(i===0?'主体开间不含右侧外凸卫浴。':'')+'天正墙线端点未能直接提取，房间尺寸仍需实测。'
 const desc=plans[i][1], bathNote=['移门内有浴帘，另一扇平开门外可见橙色靠垫椅。与 202 的陈设相似，疏散图却分画两处卫浴，是否共用待核。','门内可见洗手盆、坐便器和扶手。平开门后方被遮挡，淋浴位置参考二楼疏散图。与 201 的连通情况待核。','实拍可见内开门、淋浴椅、扶手和镜柜。坐便器与洗手盆在同一侧，入口有深色过门石。','实拍只清楚显示卫浴入口。内部洁具位置按三楼疏散图及 309 镜像推定，设备类型及门向待核。'][i]
 const fs=frames[i].map(f=>[...f,i]);if(i===2)fs.push(...frames[4].map(f=>[...f,4]))
 const tm=f=>(f[3]===4?'补拍 ':'')+'00:'+String(Math.floor(f[0])).padStart(2,'0')+' '+f[1]
@@ -1688,6 +1688,14 @@ const card=(k,s)=>'<div class="box"><h3>'+k+'</h3>'+s+'</div>',p=t=>'<p class="n
 function page(k,a,t,s,extra='<span class="label">建模参考 · 未实测</span>'){return '<section class="sheet" id="'+k+'"><div class="hdr"><div><h2>'+n+' 室 · '+a+'</h2><p>'+t+'</p></div>'+extra+'</div>'+s+'</section>'}
 function vb(W,H){return '-64 -53 '+(W+124)+' '+(H+112)}
 const src=new DOMParser().parseFromString(plans[i][0],'image/svg+xml').documentElement
+if(i>=2){
+ const arc=Array.from(src.querySelectorAll('path')).find(x=>x.getAttribute('d').includes('A110'))
+ if(arc)arc.setAttribute('d','M'+(5+dw)+' 0 A'+dw+' '+dw+' 0 0 1 5 '+dw)
+ for(const el of src.querySelectorAll('rect')){
+ if(el.getAttribute('width')==='4'&&el.getAttribute('height')==='110')el.setAttribute('height',dw)
+ if(el.getAttribute('x')==='115'&&el.getAttribute('y')==='-15'){el.setAttribute('x',5+dw);el.setAttribute('width',370-dw)}
+ }
+}
 if(i<2){
  const delta=d-[466,462][i];
  src.querySelector('rect').setAttribute('height',d);
@@ -1717,7 +1725,7 @@ if(i===0){
  s+=note(w+100,d-h-51,'外凸卫浴',15,teal)+note(w+100,d-h-28,'外凸量待复测',12,gray)+note(155,367,'床侧通道',14,teal)
 }
 s=fit(s,1,scaleY/scaleX);const plan=fig('平面 · '+title,'-85 -112 '+(w+166+(i===0?b:0))+' '+(d*scaleY/scaleX+215),s,'窗在上，走廊在下。A 至 D 为立面视向。','vert')
-const rows=[[i===0?'居室主体（不含外凸卫浴）':'室内轮廓',widthMM+' × '+depthMM],['卫浴占位（含隔墙）',bathW+' × '+bathD],...(i<2?[['卫浴净尺寸（估算）','1630 × 1430']]:[]),['外窗宽度',windowMM],['走廊净宽（基准）',corridor],['入户门洞',doorMM]]
+const rows=[[i===0?'居室主体（不含外凸卫浴）':'室内轮廓',widthMM+' × '+depthMM],['卫浴占位（含隔墙）',bathW+' × '+bathD],...(i<2?[['卫浴净尺寸（估算）','1780 × 1580']]:[]),['外窗宽度',windowMM],['走廊净宽（基准）',corridor],[i<2?'入户门洞（估）':'入户门洞（参照 CAD）',doorMM]]
 let body=page('plan','居室平面布置','从走廊面向窗，卫生间在'+(left?'右':'左')+'侧。走廊净宽按 1445 mm 计。','<div class="layout"><div class="plan">'+plan+'</div><aside><div class="box"><div class="stats"><div><span>'+(i===0?'主体不含卫浴 · mm':'轮廓估算 · mm')+'</span><strong>'+widthMM+' × '+depthMM+'</strong></div><div><span>实拍床位</span><strong>'+(i===1?3:2)+' 床</strong></div></div>'+table(rows.slice(1))+p(desc)+'</div>'+card('现场对照 · 点击放大',thumbs([[0,1,2],[1,3,5],[0,1,2],[2,3,6]][i]))+card('估算依据',p(basis))+'</aside></div>','<div class="tools"><label><input type="checkbox" checked data-hide="hideDim">尺寸</label><label><input type="checkbox" checked data-hide="hideLabels">文字</label></div>')
 function opening(x,W,slide=false){return box(x,54,W,211,wood,woodLine,2)+box(x+5,60,W-10,204,linen,woodLine)+box(x+6,155,W-12,18,'#dad9cc',gray)+line(x+W-14,146,x+W-14,165,woodLine,3)+(slide?line(x-6,51,x+W+6,51,ink,3):'')}
 function tall(x,W,H=224){return box(x,265-H,W,H,wood,woodLine)+line(x,265-H*.73,x+W,265-H*.73,woodLine)+line(x+W/2,265-H,x+W/2,265,woodLine)+arr(2,j=>line(x+W/2-4+j*8,245-H*.4,x+W/2-4+j*8,260-H*.4,woodLine,2))}
@@ -1758,7 +1766,7 @@ function side(isB){
 function elev(t,W,r,c){const L=W===w?widthMM:depthMM;return fig(t,vb(L/10,265),fit(r,L/(W*10))+dh(0,L/10,298,265,L)+dv(0,265,-32,0,2650),c)}
 const head=i===0?'移门、椅子和床头柜沿床头墙布置。':i===2?'两床间为凸柱，窗边床向过道错开。':'两床间设床头柜。',other=['电视和收纳柜','高柜及第三床','入口椅、电视柜与高柜','电视、轮椅和窗边高柜'][i]
 body+=page('elev','居室四向立面','A 面向外窗，B 面向进门右手墙，C 回看入口，D 面向进门左手墙。侧墙与卫浴入口展开绘制。','<div class="pair">'+elev('A · 外窗墙',w,A,'窗台暂按 '+u*10+' mm，窗顶按 2500 mm。')+elev('B · 右侧墙',d,side(true),left?head:other)+elev('C · 入户端',w,C,i===0?'入口与床侧通道相接，卫浴在侧墙外。':'省略前景床位，显示入户门与卫浴体块。')+elev('D · 左侧墙',d,side(false),left?other:head)+'</div>'+p('门窗分格、设备高度及被遮挡的家具细节为示意。侧墙按靠墙家具投影，未绘出所有可移动物品。'))
-const wet=fig('卫浴放大平面',vb(bathW/10,bathD/10),fit(base(X,0,b,h,bath201||src),bathW/(10*b),bathD/(10*h))+dh(0,bathW/10,-24,0,bathW,10)+dv(0,bathD/10,-21,0,bathD,10),i<2?'含隔墙 1750 × 1550 mm，按 120 mm 隔墙估算，净尺寸 1630 × 1430 mm。':'含隔墙约 1700 × 1550 mm。')
+const wet=fig('卫浴放大平面',vb(bathW/10,bathD/10),fit(base(X,0,b,h,bath201||src),bathW/(10*b),bathD/(10*h))+dh(0,bathW/10,-24,0,bathW,10)+dv(0,bathD/10,-21,0,bathD,10),i<2?'含隔墙 1900 × 1700 mm，按 120 mm 隔墙估算，净尺寸 1780 × 1580 mm。':'含隔墙约 1900 × 1700 mm。')
 function tiles(W){return shell(W,240,'#f4f1e8')+arr(7,j=>line(0,30+j*30,W,30+j*30,lt,.7))+arr(Math.floor(W/60),j=>line(60+j*60,0,60+j*60,240,lt,.7))}
 const basin=x=>box(x,160,78,11,white,gray,1,4)+box(x+7,170,63,9,white,gray,1,5)+line(x+39,179,x+39,212,gray,4)+box(x+4,57,70,82,blue,woodLine,2)+line(x+39,159,x+39,148,gray,3)
 const wc=x=>box(x,160,40,45,white,gray,1,5)+box(x+6,202,28,37,white,gray,1,6)+box(x-2,195,44,10,white,gray,1,4)+arr(2,j=>line(x-10+j*59,166,x-10+j*59,196,water,5))
@@ -1767,8 +1775,8 @@ const fixtures=tiles(b)+basin(left?b-88:10)+wc(left?30:b-69)
 function wetEl(t,W,r,c){const L=W===b?bathW:bathD;return fig(t,vb(L/10,240),fit(r,L/(W*10))+dv(0,240,-26,0,2400)+dh(0,L/10,274,240,L),c)}
 body+=page('bath','卫生间放大平面与立面',i===3?'内部均为参照推定，请勿作为实测记录。':'洁具墙朝外窗方向看，淋浴面按局部展开。','<div class="pair">'+wet+card('卫浴现场',thumbs([[3,4,5],[2,7],[5,6,7],[1]][i])+p(bathNote))+wetEl('洗手盆与坐便器',b,fixtures,'盆面暂取 800 mm，镜柜与扶手示意。')+wetEl('淋浴侧墙 · 示意',h,shower,i===2?'花洒、洗浴椅和横扶手可见。':'花洒、座椅及扶手高度按建模假设绘制。')+'</div>')
 body+=page('height','纵剖面与层高推算','沿双床区纵向剖切，由外窗至走廊。完成面为 ±0。','<div id="cut"></div><div class="pair join">'+card('层高试算 · mm','<div class="range"><input aria-label="层高" type="range" min="3000" max="3900" step="50" value="3300" id="floor"><output id="val"></output><button id="reset">复位</button></div>'+p('<span id="delta"></span>'))+card('取值说明',p('暂以门高 2100、居室净高 2650、卫浴净高 2400 建模。实拍未显示上下楼面关系，滑块只改变假设层高，不能用来推算实际楼板厚度。'))+'</div>')
-const check=card('走廊比例核算 · 同一侧房间',table([['二楼','375 ÷ 134 × 1445','约 4044'],['三楼','430 ÷ 154 × 1445','约 4035'],[n+' 室开间',spanPx+' ÷ '+corrPx+' × 1445','约 '+Math.round(corridor*spanPx/corrPx)]],['测量位置','照片像素比 × 净宽','换算值 mm'])+p('进深取两层均值后按 50 mm 取整。疏散图有透视及符号简化，横向沿用纵向比例。图示床长折算只有约 1.6～1.8 m，需复测房间净宽及床长，不能据此判断实际床侧净距。'))
-body+=page('data','建模尺寸表','单位为毫米。按疏散图比例提取平面，竖向数值为建模参数。','<div class="pair">'+card('平面尺寸',table(rows.concat([['床数',i===1?'3 床':'2 床'],['床头关系',title]]),['项目','参考值'])+p(basis))+card('竖向假设',table([['居室净高',2650],['卫浴净高',2400],['窗台',u*10],['窗顶',2500],['入户门高',2100],['洗手盆面',800]],['项目','暂取值'])+p('以上均非现场实测。层高见剖面页，默认 3300 mm。'))+'</div><br>'+check+card('复核重点',p(bathNote)+p('优先复测两侧内墙间距、床长、外窗洞口与吊顶净高。平面所示的轮椅、椅子及桌子仅代表拍摄时的位置。')))
+const check=card('CAD 与疏散图校核 · mm',table([['走廊净宽','30738.658 − 29093.303 − 2 × 100','约 1445'],['二层进深','柱距 7178 × 375 / 614','约 4384'],['三层进深','柱距 6870 × 430 / 655','约 4510'],[n+' 室开间','柱距 '+bay+' × '+spanPx+' / '+px,'约 '+Math.round(bay*spanPx/px)]],['部位','换算依据','结果'])+p('DWG 柱中心横坐标约为 38696、45874 和 24985、31855，分两组对应二、三楼照片。用照片中房间与柱距的像素比估算，进深按两层均值取整至 50 mm。门洞对象可读到 1100 × 2100，房号按位置匹配。照片透视、楼层对应及竣工变动均可能影响结果。'))
+body+=page('data','建模尺寸表','单位为毫米。以 DWG 柱距校准疏散图，竖向数值为建模参数。','<div class="pair">'+card('平面尺寸',table(rows.concat([['床数',i===1?'3 床':'2 床'],['床头关系',title]]),['项目','参考值'])+p(basis))+card('竖向假设',table([['居室净高',2650],['卫浴净高',2400],['窗台',u*10],['窗顶',2500],['入户门高',2100],['洗手盆面',800]],['项目','暂取值'])+p('以上均非现场实测。层高见剖面页，默认 3300 mm。'))+'</div><br>'+check+card('复核重点',p(bathNote)+p('优先复测两侧内墙间距、床长、外窗洞口与吊顶净高。平面所示的轮椅、椅子及桌子仅代表拍摄时的位置。')))
 body+=page('evidence','现场影像','点击图片放大原帧，点击时间跳转至相应视频。','<div class="evid"><div class="player"><video controls playsinline preload="metadata" src="'+sources[i]+'"></video>'+p('现场视频 · '+n+' 室'+(i===2?'　／　<button data-play="9">播放卫浴补拍</button>':''))+'</div><div class="photoWall">'+fs.map((f,j)=>'<figure><img data-img="'+j+'" alt="'+f[1]+'" src="'+f[2]+'"><figcaption><button data-play="'+j+'">'+tm(f)+'</button></figcaption></figure>').join('')+'</div></div>')
 scope.innerHTML='<style>'+css.replaceAll('ROOM',n)+'</style><div class="roomBody"><nav><div id="tabs"></div></nav><main>'+body+'</main><footer>海滨社区颐康之家　/　'+n+' 室　·　依据现场视频及消防疏散图复原，仅供调研建模。</footer></div><dialog><div class="modalTop"><span id="ttl"></span><button id="zoom">放大 / 适应</button><button id="close">关闭</button></div><div class="modalBody"></div></dialog>'
 function cut(){
