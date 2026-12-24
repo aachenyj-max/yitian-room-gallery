@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>养老机构居室设计因子类型统计</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #edf1ee;
+  --paper: #fcfdfb;
+  --ink: #172f29;
+  --muted: #536b61;
+  --line: #d3ddd6;
+  --dark: #183d34;
+  --bar: #5d9c82;
+  --bar-strong: #216953;
+  --accent: #b7ed9a;
+  --axis: 27px;
+  --font: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 14px/1.65 var(--font); }
+button { font: inherit; color: inherit; }
+button:focus-visible { outline: 2px solid #194f37; outline-offset: 3px; }
+[hidden] { display: none !important; }
+.page { max-width: 1320px; width: calc(100% - 96px); margin-inline: auto; }
+.header { background: var(--dark); color: #f5faf5; }
+.masthead {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  column-gap: 38px;
+  min-height: 244px;
+  padding-block: 40px 45px;
+}
+.masthead::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  right: 0;
+  width: min(50%, 620px);
+  height: 100%;
+  opacity: .38;
+  pointer-events: none;
+  background-image: linear-gradient(#659381 1px, transparent 1px), linear-gradient(90deg, #659381 1px, transparent 1px);
+  background-size: 30px 30px;
+  mask-image: linear-gradient(90deg, transparent, #000);
+}
+.title-prefix { display: block; margin: 0 0 8px; color: #d5e6dd; font-size: 17px; font-weight: 550; }
+h1 { margin: 0; font-size: clamp(31px, 4.25vw, 62px); font-weight: 710; letter-spacing: -.052em; line-height: 1.12; }
+.totals { display: grid; grid-template-columns: repeat(2, minmax(148px, 1fr)); margin: 0; padding: 0; }
+.totals div { min-height: 105px; padding: 5px 22px 2px; border-left: 1px solid #678a7e; background: var(--dark); }
+.totals dt { color: #d5e6dd; font-size: 13px; }
+.totals dd { color: var(--accent); margin: 1px 0 0; font-size: 47px; line-height: 1.05; font-weight: 690; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+.totals small { color: #d5e6dd; display: block; min-height: 20px; margin-top: 4px; font-size: 11px; }
+.room-scope { margin-top: 20px; padding: 15px 18px; background: #e0eade; border: 1px solid #c8d9ca; border-left: 4px solid #367a61; border-radius: 7px; }
+.room-scope h2 { margin: 0; font-size: 15px; line-height: 1.3; }
+.multipliers { margin: 8px 0 5px; padding: 0; list-style: none; display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; }
+.multipliers li { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: var(--ink); }
+.multipliers strong { min-width: 30px; text-align: center; padding: 0 5px; border-radius: 4px; color: #184e3d; background: #c9e5cc; font-size: 12px; font-variant-numeric: tabular-nums; }
+.room-scope p { margin: 3px 0 0; font-size: 12px; color: var(--muted); }
+.toolbar { display: flex; justify-content: space-between; align-items: center; gap: 14px 28px; padding-block: 26px 22px; }
+.toolbar h2 { margin: 0 0 1px; font-size: 20px; letter-spacing: -.025em; }
+.toolbar p { margin: 0; color: var(--muted); font-size: 12px; }
+.controls { display: inline-flex; flex: none; align-items: center; gap: 2px; padding: 3px; background: #dfe8e0; border: 1px solid #c9d7cc; border-radius: 8px; }
+.controls button { padding: 7px 13px; min-height: 37px; border: 0; background: transparent; border-radius: 5px; font-size: 13px; cursor: pointer; font-weight: 620; }
+.controls button[aria-pressed="true"] { background: var(--paper); box-shadow: 0 1px 2px #1b412329; }
+.charts { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); align-items: start; gap: 16px; }
+.factor { --plot-height: 148px; min-width: 0; padding: 17px 18px 16px; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; grid-column: span 2; }
+.factor.featured { --plot-height: 176px; padding: 21px 23px 16px; grid-column: span 3; border-top: 3px solid #367a61; }
+.factor-head { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 8px; min-height: 30px; }
+.factor h3 { margin: 0; font-size: 17px; font-weight: 700; line-height: 1.35; }
+.featured h3 { font-size: 21px; }
+.coverage { color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; flex: 0 1 auto; text-align: right; }
+.coverage.partial { color: #72572f; }
+.graph { position: relative; padding: 13px 0 0 var(--axis); }
+.guide { position: absolute; top: 21px; height: calc(var(--plot-height) - 8px); left: var(--axis); right: 0; display: flex; flex-direction: column; justify-content: space-between; pointer-events: none; }
+.gridline { border-top: 1px solid #dbe4dd; position: relative; width: 100%; }
+.gridline:last-child { border-color: #8ba798; }
+.tick { position: absolute; width: calc(var(--axis) - 5px); right: calc(100% + 6px); top: 0; color: var(--muted); font: 10px/1 var(--font); font-variant-numeric: tabular-nums; text-align: right; transform: translateY(-50%); }
+.bars { position: relative; display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); gap: clamp(2px, 0.65vw, 9px); min-width: 0; }
+.category { background: none; border: 0; padding: 0 1px; margin: 0; min-width: 0; text-align: center; cursor: pointer; border-radius: 4px; }
+.column { position: relative; display: flex; height: var(--plot-height); align-items: end; justify-content: center; }
+.measure { display: block; position: relative; width: 55%; max-width: 59px; height: calc(var(--level) * (var(--plot-height) - 8px)); border-radius: 4px 4px 0 0; background: var(--bar); }
+.featured .measure { max-width: 76px; }
+.category.lead .measure { background: var(--bar-strong); }
+.measure.zero { height: 2px; background: #829f91; }
+.category:hover .measure, .category[aria-expanded="true"] .measure { background: #184e3d; }
+.value { position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%); margin-bottom: 3px; color: #244c3f; font-size: 12px; font-weight: 720; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.label { display: block; margin: 5px 0 0; font-weight: 640; font-size: 12px; line-height: 1.35; min-height: 21px; overflow-wrap: anywhere; }
+.threshold { display: block; min-height: 18px; margin-top: 1px; color: var(--muted); font-size: 10px; white-space: nowrap; }
+.chart-note { color: var(--muted); font-size: 11px; margin: 5px 0 0; }
+.source-links { display: flex; flex-wrap: wrap; column-gap: 12px; margin-top: 5px; }
+.source-links a { color: #216953; font-size: 11px; text-underline-offset: 2px; }
+.detail { border-top: 1px solid var(--line); margin-top: 11px; padding-top: 10px; }
+.detail h4 { margin: 0 0 3px; font-size: 13px; }
+.detail p { margin: 0; font-size: 12px; }
+.detail .note { margin-top: 4px; color: var(--muted); }
+.footer { display: flex; flex-wrap: wrap; gap: 10px 32px; justify-content: space-between; padding: 17px 0 27px; color: var(--muted); font-size: 11px; }
+.footer p { margin: 0; }
+@media (max-width: 980px) {
+  .page { width: calc(100% - 50px); }
+  .factor { grid-column: span 3; }
+  .masthead { min-height: 204px; }
+  .totals { grid-template-columns: repeat(2, minmax(95px, 1fr)); }
+  .totals div { padding-inline: 14px; }
+}
+@media (max-width: 620px) {
+  .page { width: calc(100% - 32px); }
+  .masthead { padding-block: 24px; min-height: 0; row-gap: 20px; grid-template-columns: 1fr; }
+  .masthead::before { width: 68%; }
+  h1 { font-size: clamp(28px, 8vw, 45px); }
+  .title-prefix { font-size: 14px; margin-bottom: 5px; }
+  .totals { width: max-content; }
+  .totals dd { font-size: 34px; }
+  .totals div { min-height: 74px; padding-block: 2px 0; }
+  .totals small { min-height: 14px; }
+  .room-scope { margin-top: 12px; padding: 11px; }
+  .multipliers { column-gap: 9px; }
+  .multipliers li { font-size: 12px; }
+  .toolbar { align-items: flex-start; flex-direction: column; padding-block: 15px; gap: 9px; }
+  .charts { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .factor, .factor.featured { --plot-height: 142px; grid-column: 1; padding: 15px 12px 13px; }
+  .featured h3 { font-size: 18px; }
+  .factor-head { min-height: 26px; }
+  .value { font-size: 11px; }
+}
+@media print {
+  @page { size: A4 landscape; margin: 9mm; }
+  * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  body { background: white; }
+  .page { width: 100%; }
+  .masthead { min-height: 0; padding: 15px 20px; }
+  .masthead::before { display: none; }
+  h1 { font-size: 33px; }
+  .totals dd { font-size: 30px; }
+  .totals div { min-height: 60px; }
+  .room-scope { margin-top: 8px; padding: 5px 10px; }
+  .toolbar { padding-block: 10px; }
+  .controls, #chart-help, .detail { display: none !important; }
+  .charts { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+  .factor, .factor.featured { --plot-height: 102px; padding: 9px 12px; break-inside: avoid; }
+  .factor { grid-column: span 2; }
+  .factor.featured { grid-column: span 3; }
+}
+
+.gallery-nav{display:flex;align-items:center;gap:4px;padding-top:12px}
+.gallery-nav a{display:block;padding:5px 11px;border-radius:5px;color:#d5e6dd;text-decoration:none;font-size:13px}
+.gallery-nav a:hover{background:#2d5448}
+.gallery-nav a[aria-current="page"]{background:#f4f8f2;color:#183d39;font-weight:640}
+.gallery-nav a:focus-visible{outline:2px solid #b7ed9a;outline-offset:2px}
+@media print{.gallery-nav{display:none}}
+</style>
+</head>
+<body>
+<header class="header">
+  <nav class="gallery-nav page" aria-label="站点导航">
+    <a href="./">居室图集</a>
+    <a href="./statistics.html" aria-current="page">设计因子统计</a>
+  </nav>
+  <div class="masthead page">
+    <div>
+      <p class="title-prefix">养老机构居室</p>
+      <h1>设计因子类型统计</h1>
+    </div>
+    <dl class="totals">
+      <div><dt>居室总数</dt><dd>38</dd><small>单位：间</small></div>
+      <div><dt>已统计床位</dt><dd>83</dd><small>覆盖 38 间，含推定</small></div>
+    </dl>
+  </div>
+</header>
+<main class="page">
+  <section class="room-scope" aria-labelledby="room-scope-heading">
+    <h2 id="room-scope-heading">按多间计入的户型</h2>
+    <ul class="multipliers">
+      <li>益田 306 <strong>×3</strong></li>
+      <li>深业颐居单人间（含套间） <strong>×4</strong></li>
+      <li>深业颐居双人间 <strong>×4</strong></li>
+      <li>安置院带阳台户型 <strong>×4</strong></li>
+      <li>安置院无阳台户型（Y405） <strong>×4</strong></li>
+    </ul>
+    <p>深业颐居的 4 间单人间含普通单人间 3 间和套间 1 间。黄贝岭双人间共 8 间，南向、北向各 4 间。</p>
+  </section>
+  <div class="toolbar">
+    <div>
+      <h2>各类居室分布</h2>
+      <p id="chart-help">点选柱子可查看该类计入的居室。</p>
+    </div>
+    <div id="controls" class="controls" role="group" aria-label="切换柱状图单位" hidden>
+      <button type="button" data-mode="count" aria-pressed="true">数量</button>
+      <button type="button" data-mode="share" aria-pressed="false">占可判比例</button>
+    </div>
+  </div>
+  <div class="charts" aria-label="设计因子柱状图">
+    <section class="factor featured" aria-labelledby="factor-0">
+      <div class="factor-head">
+        <h3 id="factor-0">户外侧朝向</h3>
+        <span class="coverage">合计 38 间</span>
+      </div>
+      <div class="graph" role="group" aria-label="数量（间）">
+        <div class="guide" aria-hidden="true"><div class="gridline"><span class="tick">40</span></div><div class="gridline"><span class="tick">30</span></div><div class="gridline"><span class="tick">20</span></div><div class="gridline"><span class="tick">10</span></div><div class="gridline"><span class="tick">0</span></div></div>
+        <div class="bars" style="--columns:5">
+          <button type="button" class="category lead" style="--level:0.525" aria-controls="members-0" aria-expanded="false" aria-label="南，21 间，占可判 55.3%" disabled><span class="column" aria-hidden="true"><span class="measure"><span class="value">21</span></span></span><span class="label" aria-hidden="true">南</span></button><button type="button" class="category" style="--level:0.25" aria-controls="members-0" aria-expanded="false" aria-label="北，10 间，占可判 26.3%" disabled><span class="column" aria-hidden="true"><span class="measure"><span class="value">10</span></span></span><span class="label" aria-hidden="true">北</span></button><button type="button" class="category" style="--level:0.025" aria-controls="members-0" aria-expanded="false" aria-label="西，1 间，占可判 2.6%" disabled><span class="column" aria-hidden="true"><span class="measure"><span class="value">1</span></span></span><span class="label" aria-hidden="true">西</span></button><button type="button" class="category" style="--level:0.075" aria-controls="members-0" aria-expanded="false" aria-label="东南，3 间，占可判 7.9%" disabled><span class="column" aria-hidden="true"><span class="measure"><span class="value">3</span></span></span><span class="label" aria-hidden="true">东南</span></button><button type="button" class="category" style="--level:0.075" aria-controls="members-0" aria-expanded="false" aria-label="西南，3 间，占可判 7.9%" disabled><span class="column" aria-hidden="true"><span class="measure"><span class="value">3</span></span></span><span class="label" aria-hidden="true">西南</span></button>
+        </div>
+      </div>
+
+      <div class="detail" id="members-0" hidden>
+        <h4></h4>
+        <p class="members"></p>
+        <p class="note"></p>
+        <div class="source-links" hidden></div>
+      </div>
+    </section>
+    <section class="factor featured" aria-labelledby="factor-1">
+      <div class="factor-head">
+        <h3 id="factor-1">进深开间比</h3>
+        <span class="coverage">主体净进深 ÷ 主体净开间　合计 38 间</span>
+      </div>
+      <div class="graph" role="group" aria-label="数量（间）">
+        <div class="guide" aria-hidden="true"><div class="gridline"><span class="tick">40</span></div><div class="gridline"><span class="tick">30</span></div><div class="gridline"><span class="tick">20</span></div><div class="gridline"><span class="tick">10</span></div><div class="gridline"><span class="tick">0</span></div></div>
+        <div class="bars" style="--columns:3">
+          <button type="button" class="category" style="--level:0.175" aria-controls="members-1" aria-expanded="false" aria-label="宽浅型，7 间，占可判 18.4%" disabled><span class="column" aria-hidden="true"><span class="measure"><span class="value">7</span></span></span><span class="label" aria-hidden="true">宽浅型</span><span class="threshold">&lt; 1.2</span></button><button type="button" class="category lead" style="--level:0.45" aria-controls="members-1" aria-expanded="false" aria-label="中间型，18 间，占可判 47.4%" disabled><span class="column" aria-hidden="true"><span class="measure"><span class="value">18</span></span></span><span class="label" aria-hidden="true">中间型</span><span class="threshold">1.2 至 &lt; 1.8</span></button><button type="button" class="category" style="--level:0.325" aria-controls="members-1" aria-expanded="false" aria-label="窄深型，13 间，占可判 34.2%" disabled><span class="column" aria-hidden="true"><span class="measure"><span class="value">13</span></span></span><span class="label" aria-hidden="true">窄深型</span><span class="threshold">≥ 1.8</span></button>
+        </div>
+      </div>
+
+      <div class="detail" id="members-1" hidden>
+        <h4></h4>
+        <p class="members"></p>
+        <p class="note"></p>
+        <div class="source-links" hidden></div>
+      </div>
+    </section>
+    <section class="factor" aria-labelledby="factor-2">
+      <div class="factor-head">
+        <h3 id="factor-2">卫浴位置</h3>
+        <span class="coverage">合计 38 间</span>
+      </div>
+      <div class="graph" role="group" aria-label="数量（间）">
+        <div class="guide" aria-hidden="true"><div class="gridline"><span class="tick">40</span></div><div class="gridline"><span class="tick">30</span></div><div class="gridline"><span class="tick">20</span></div><div class="gridline"><span class="tick">10</span></div><div class="gridline"><span class="tick">0</span></div></div>
+        <div class="bars" style="--columns:2">
+          <button type="button" class="category lead" style="--level:0.675" aria-controls="members-2" aria-expanded="false" aria-label="走廊侧，27 间，占可判 71.1%" disabled><span class="column" aria-hidden="true"><span class="measure"><span class="value">27</span></span></span><span class="label" aria-hidden="true">走廊侧</span></button><button type="button" class="category" style="--level:0.275" aria-controls="members-2" aria-expanded="false" aria-label="室外侧，11 间，占可判 28.9%" disabled><span class="column" aria-hidden="true"><span class="measure"><span class="value">11</span></span></span><span class="label" aria-hidden="true">室外侧</span></button>
+        </div>
+      </div>
+      <p class="chart-note">按卫浴靠近的居室端部划分，入户端归走廊侧，外窗或阳台端归室外侧。</p>
+      <div class="detail" id="members-2" hidden>
+        <h4></h4>
+        <p class="members"></p>
+        <p class="note"></p>
+        <div class="source-links" hidden></div>
+      </div>
+    </section>
+    <section class="factor" aria-labelledby="factor-3">
+      <div class="factor-head">
+        <h3 id="factor-3">厕所窗户</h3>
+        <span class="coverage partial">可判 10 ＋ 待核 28 ＝ 38 间</span>
+      </div>
+      <div class="graph" role="group" aria-label="数量（间）">
+        <div class="guide" aria-hidden="true"><div class="gridline"><span class="tick">40</span></div><div class="gridline"><span class="tick">30</span></div><div class="gridline"><span class="tick">20</span></div><div class="gridline"><span class="tick">10</span></div><div class="gridline"><span class="tick">0</span></div></div>
+        <div class="bars" style="--columns:2">
+          <button type="button" class="category" style="--level:0.025" aria-controls="members-3" aria-expanded="false" aria-label="气窗（高窗），1 间，占可判 10%" disabled><span class="column" aria-hidden="true"><span class="measure"><span class="value">1</span></span></span><span class="label" aria-hidden="true">气窗（高窗）</span></button><button type="button" class="category lead" style="--level:0.225" aria-controls="members-3" aria-expanded="false" aria-label="带窗户，9 间，占可判 90%" disabled><span class="column" aria-hidden="true"><span class="measure"><span class="value">9</span></span></span><span class="label" aria-hidden="true">带窗户</span></button>
+        </div>
+      </div>
+      <p class="chart-note">目前没有能确认不带窗户的样本。</p>
+      <div class="detail" id="members-3" hidden>
+        <h4></h4>
+        <p class="members"></p>
+        <p class="note"></p>
+        <div class="source-links" hidden></div>
+      </div>
+    </section>
+    <section class="factor" aria-labelledby="factor-4">
+      <div class="factor-head">
+        <h3 id="factor-4">走廊类型</h3>
+        <span class="coverage">合计 38 间</span>
+      </div>
+      <div class="graph" role="group" aria-label="数量（间）">
+        <div class="guide" aria-hidden="true"><div class="gridline"><span class="tick">40</span></div><div class="gridline"><span class="tick">30</span></div><div class="gridline"><span class="tick">20</span></div><div class="gridline"><span class="tick">10</span></div><div class="gridline"><span class="tick">0</span></div></div>
+        <div class="bars" style="--columns:2">
+          <button type="button" class="category" style="--level:0.2" aria-controls="members-4" aria-expanded="false" aria-label="外廊，8 间，占可判 21.1%" disabled><span class="column" aria-hidden="true"><span class="measure"><span class="value">8</span></span></span><span class="label" aria-hidden="true">外廊</span></button><button type="button" class="category lead" style="--level:0.75" aria-controls="members-4" aria-expanded="false" aria-label="内廊，30 间，占可判 78.9%" disabled><span class="column" aria-hidden="true"><span class="measure"><span class="value">30</span></span></span><span class="label" aria-hidden="true">内廊</span></button>
+        </div>
+      </div>
+
+      <div class="detail" id="members-4" hidden>
+        <h4></h4>
+        <p class="members"></p>
+        <p class="note"></p>
+        <div class="source-links" hidden></div>
+      </div>
+    </section>
+    <section class="factor" aria-labelledby="factor-5">
+      <div class="factor-head">
+        <h3 id="factor-5">阳台设置</h3>
+        <span class="coverage">合计 38 间</span>
+      </div>
+      <div class="graph" role="group" aria-label="数量（间）">
+        <div class="guide" aria-hidden="true"><div class="gridline"><span class="tick">40</span></div><div class="gridline"><span class="tick">30</span></div><div class="gridline"><span class="tick">20</span></div><div class="gridline"><span class="tick">10</span></div><div class="gridline"><span class="tick">0</span></div></div>
+        <div class="bars" style="--columns:2">
+          <button type="button" class="category" style="--level:0.3" aria-controls="members-5" aria-expanded="false" aria-label="有，12 间，占可判 31.6%" disabled><span class="column" aria-hidden="true"><span class="measure"><span class="value">12</span></span></span><span class="label" aria-hidden="true">有</span></button><button type="button" class="category lead" style="--level:0.65" aria-controls="members-5" aria-expanded="false" aria-label="无，26 间，占可判 68.4%" disabled><span class="column" aria-hidden="true"><span class="measure"><span class="value">26</span></span></span><span class="label" aria-hidden="true">无</span></button>
+        </div>
+      </div>
+
+      <div class="detail" id="members-5" hidden>
+        <h4></h4>
+        <p class="members"></p>
+        <p class="note"></p>
+        <div class="source-links" hidden></div>
+      </div>
+    </section>
+    <section class="factor" aria-labelledby="factor-6">
+      <div class="factor-head">
+        <h3 id="factor-6">床位数量</h3>
+        <span class="coverage">合计 38 间</span>
+      </div>
+      <div class="graph" role="group" aria-label="数量（间）">
+        <div class="guide" aria-hidden="true"><div class="gridline"><span class="tick">40</span></div><div class="gridline"><span class="tick">30</span></div><div class="gridline"><span class="tick">20</span></div><div class="gridline"><span class="tick">10</span></div><div class="gridline"><span class="tick">0</span></div></div>
+        <div class="bars" style="--columns:5">
+          <button type="button" class="category" style="--level:0.125" aria-controls="members-6" aria-expanded="false" aria-label="1 床，5 间，占可判 13.2%" disabled><span class="column" aria-hidden="true"><span class="measure"><span class="value">5</span></span></span><span class="label" aria-hidden="true">1 床</span></button><button type="button" class="category lead" style="--level:0.65" aria-controls="members-6" aria-expanded="false" aria-label="2 床，26 间，占可判 68.4%" disabled><span class="column" aria-hidden="true"><span class="measure"><span class="value">26</span></span></span><span class="label" aria-hidden="true">2 床</span></button><button type="button" class="category" style="--level:0.1" aria-controls="members-6" aria-expanded="false" aria-label="3 床，4 间，占可判 10.5%" disabled><span class="column" aria-hidden="true"><span class="measure"><span class="value">4</span></span></span><span class="label" aria-hidden="true">3 床</span></button><button type="button" class="category" style="--level:0.025" aria-controls="members-6" aria-expanded="false" aria-label="4 床，1 间，占可判 2.6%" disabled><span class="column" aria-hidden="true"><span class="measure"><span class="value">1</span></span></span><span class="label" aria-hidden="true">4 床</span></button><button type="button" class="category" style="--level:0.05" aria-controls="members-6" aria-expanded="false" aria-label="5 床，2 间，占可判 5.3%" disabled><span class="column" aria-hidden="true"><span class="measure"><span class="value">2</span></span></span><span class="label" aria-hidden="true">5 床</span></button>
+        </div>
+      </div>
+
+      <div class="detail" id="members-6" hidden>
+        <h4></h4>
+        <p class="members"></p>
+        <p class="note"></p>
+        <div class="source-links" hidden></div>
+      </div>
+    </section>
+    <section class="factor" aria-labelledby="factor-7">
+      <div class="factor-head">
+        <h3 id="factor-7">独立卫生间</h3>
+        <span class="coverage">合计 38 间</span>
+      </div>
+      <div class="graph" role="group" aria-label="数量（间）">
+        <div class="guide" aria-hidden="true"><div class="gridline"><span class="tick">40</span></div><div class="gridline"><span class="tick">30</span></div><div class="gridline"><span class="tick">20</span></div><div class="gridline"><span class="tick">10</span></div><div class="gridline"><span class="tick">0</span></div></div>
+        <div class="bars" style="--columns:1">
+          <button type="button" class="category lead" style="--level:0.95" aria-controls="members-7" aria-expanded="false" aria-label="有，38 间，占可判 100%" disabled><span class="column" aria-hidden="true"><span class="measure"><span class="value">38</span></span></span><span class="label" aria-hidden="true">有</span></button>
+        </div>
+      </div>
+
+      <div class="detail" id="members-7" hidden>
+        <h4></h4>
+        <p class="members"></p>
+        <p class="note"></p>
+        <div class="source-links" hidden></div>
+      </div>
+    </section>
+    <section class="factor" aria-labelledby="factor-8">
+      <div class="factor-head">
+        <h3 id="factor-8">厕浴分区</h3>
+        <span class="coverage">合计 38 间</span>
+      </div>
+      <div class="graph" role="group" aria-label="数量（间）">
+        <div class="guide" aria-hidden="true"><div class="gridline"><span class="tick">40</span></div><div class="gridline"><span class="tick">30</span></div><div class="gridline"><span class="tick">20</span></div><div class="gridline"><span class="tick">10</span></div><div class="gridline"><span class="tick">0</span></div></div>
+        <div class="bars" style="--columns:1">
+          <button type="button" class="category lead" style="--level:0.95" aria-controls="members-8" aria-expanded="false" aria-label="同室，38 间，占可判 100%" disabled><span class="column" aria-hidden="true"><span class="measure"><span class="value">38</span></span></span><span class="label" aria-hidden="true">同室</span></button>
+        </div>
+      </div>
+      <p class="chart-note">海滨 311 已计入同室。</p>
+      <div class="detail" id="members-8" hidden>
+        <h4></h4>
+        <p class="members"></p>
+        <p class="note"></p>
+        <div class="source-links" hidden></div>
+      </div>
+    </section>
+    <section class="factor" aria-labelledby="factor-9">
+      <div class="factor-head">
+        <h3 id="factor-9">建筑布局</h3>
+        <span class="coverage">合计 38 间</span>
+      </div>
+      <div class="graph" role="group" aria-label="数量（间）">
+        <div class="guide" aria-hidden="true"><div class="gridline"><span class="tick">40</span></div><div class="gridline"><span class="tick">30</span></div><div class="gridline"><span class="tick">20</span></div><div class="gridline"><span class="tick">10</span></div><div class="gridline"><span class="tick">0</span></div></div>
+        <div class="bars" style="--columns:5">
+          <button type="button" class="category" style="--level:0.15" aria-controls="members-9" aria-expanded="false" aria-label="集中式，6 间，占可判 15.8%" disabled><span class="column" aria-hidden="true"><span class="measure"><span class="value">6</span></span></span><span class="label" aria-hidden="true">集中式</span></button><button type="button" class="category" style="--level:0.2" aria-controls="members-9" aria-expanded="false" aria-label="鱼骨型，8 间，占可判 21.1%" disabled><span class="column" aria-hidden="true"><span class="measure"><span class="value">8</span></span></span><span class="label" aria-hidden="true">鱼骨型</span></button><button type="button" class="category lead" style="--level:0.4" aria-controls="members-9" aria-expanded="false" aria-label="直线型，16 间，占可判 42.1%" disabled><span class="column" aria-hidden="true"><span class="measure"><span class="value">16</span></span></span><span class="label" aria-hidden="true">直线型</span></button><button type="button" class="category" style="--level:0.1" aria-controls="members-9" aria-expanded="false" aria-label="L型，4 间，占可判 10.5%" disabled><span class="column" aria-hidden="true"><span class="measure"><span class="value">4</span></span></span><span class="label" aria-hidden="true">L型</span></button><button type="button" class="category" style="--level:0.1" aria-controls="members-9" aria-expanded="false" aria-label="Z字型，4 间，占可判 10.5%" disabled><span class="column" aria-hidden="true"><span class="measure"><span class="value">4</span></span></span><span class="label" aria-hidden="true">Z字型</span></button>
+        </div>
+      </div>
+      <p class="chart-note">布局按机构确认，图中按各类布局包含的居室间数统计。</p>
+      <div class="detail" id="members-9" hidden>
+        <h4></h4>
+        <p class="members"></p>
+        <p class="note"></p>
+        <div class="source-links" hidden></div>
+      </div>
+    </section>
+    <section class="factor" aria-labelledby="factor-10">
+      <div class="factor-head">
+        <h3 id="factor-10">阳台朝向</h3>
+        <span class="coverage">合计 12 间</span>
+      </div>
+      <div class="graph" role="group" aria-label="数量（间）">
+        <div class="guide" aria-hidden="true"><div class="gridline"><span class="tick">40</span></div><div class="gridline"><span class="tick">30</span></div><div class="gridline"><span class="tick">20</span></div><div class="gridline"><span class="tick">10</span></div><div class="gridline"><span class="tick">0</span></div></div>
+        <div class="bars" style="--columns:2">
+          <button type="button" class="category lead" style="--level:0.2" aria-controls="members-10" aria-expanded="false" aria-label="南，8 间，占可判 66.7%" disabled><span class="column" aria-hidden="true"><span class="measure"><span class="value">8</span></span></span><span class="label" aria-hidden="true">南</span></button><button type="button" class="category" style="--level:0.1" aria-controls="members-10" aria-expanded="false" aria-label="北，4 间，占可判 33.3%" disabled><span class="column" aria-hidden="true"><span class="measure"><span class="value">4</span></span></span><span class="label" aria-hidden="true">北</span></button>
+        </div>
+      </div>
+
+      <div class="detail" id="members-10" hidden>
+        <h4></h4>
+        <p class="members"></p>
+        <p class="note"></p>
+        <div class="source-links" hidden></div>
+      </div>
+    </section>
+    <section class="factor" aria-labelledby="factor-11">
+      <div class="factor-head">
+        <h3 id="factor-11">阳台类型</h3>
+        <span class="coverage">按阳台内净进深　合计 12 间</span>
+      </div>
+      <div class="graph" role="group" aria-label="数量（间）">
+        <div class="guide" aria-hidden="true"><div class="gridline"><span class="tick">40</span></div><div class="gridline"><span class="tick">30</span></div><div class="gridline"><span class="tick">20</span></div><div class="gridline"><span class="tick">10</span></div><div class="gridline"><span class="tick">0</span></div></div>
+        <div class="bars" style="--columns:1">
+          <button type="button" class="category lead" style="--level:0.3" aria-controls="members-11" aria-expanded="false" aria-label="浅阳台，12 间，占可判 100%" disabled><span class="column" aria-hidden="true"><span class="measure"><span class="value">12</span></span></span><span class="label" aria-hidden="true">浅阳台</span><span class="threshold">&lt; 1500 mm</span></button>
+        </div>
+      </div>
+
+      <div class="detail" id="members-11" hidden>
+        <h4></h4>
+        <p class="members"></p>
+        <p class="note"></p>
+        <div class="source-links" hidden></div>
+      </div>
+    </section>
+  </div>
+</main>
+<footer class="footer page">
+  <p>数据来自工作簿「类型统计」、居室图集及本次确认的间数。待核计入样本总数，各项比例按可判间数计算。</p>
+  <p>阳台朝向与类型按已确认有阳台的居室统计。</p>
+</footer>
+<script type="application/json" id="chart-data">[{"name":"户外侧朝向","eligible":38,"valid":38,"items":[{"label":"南","count":21,"share":0.5526315789473685,"members":"海滨201、202、309、311，南山街道209， 黄贝岭双人间（×4），深业颐居双人间（×4）， 安置院带阳台（×4）、Y405（×4）","note":"含黄贝岭南向 4 间。","cutoff":""},{"label":"北","count":10,"share":0.2631578947368421,"members":"南山街道208、212，黄贝岭双人间（×4）， 深业颐居单人间（×3）、套间","note":"含黄贝岭北向 4 间。","cutoff":""},{"label":"西","count":1,"share":0.02631578947368421,"members":"南山街道207","note":"南山街道207按本次确认归西。","cutoff":""},{"label":"东南","count":3,"share":0.07894736842105263,"members":"益田306（×3）","note":"益田306按本次确认归东南。","cutoff":""},{"label":"西南","count":3,"share":0.07894736842105263,"members":"益田312、315、316","note":"益田312、315、316按本次确认归西南。","cutoff":""}]},{"name":"进深开间比","eligible":38,"valid":38,"items":[{"label":"宽浅型","count":7,"share":0.18421052631578946,"members":"益田312、315、316，海滨202，南山街道207、209， 深业颐居套间","note":"","cutoff":"\u003c 1.2"},{"label":"中间型","count":18,"share":0.47368421052631576,"members":"益田306（×3），海滨201、309、311，南山街道208， 黄贝岭双人间（8 间），深业颐居单人间（×3）","note":"","cutoff":"1.2 至 \u003c 1.8"},{"label":"窄深型","count":13,"share":0.34210526315789475,"members":"南山街道212，深业颐居双人间（×4）， 安置院带阳台（×4）、Y405（×4）","note":"","cutoff":"≥ 1.8"}]},{"name":"卫浴位置","eligible":38,"valid":38,"items":[{"label":"走廊侧","count":27,"share":0.7105263157894737,"members":"益田306（×3）、315、316，海滨201、202、309、311，南山街道207、 208、212，深业颐居单人间（×3）、双人间（×4）， 安置院带阳台（×4）、Y405（×4）","note":"卫浴位于入户或走廊一端。","cutoff":""},{"label":"室外侧","count":11,"share":0.2894736842105263,"members":"益田312，南山街道209，深业颐居套间，黄贝岭双人间（8 间）","note":"卫浴位于居室外窗一侧或阳台一侧。","cutoff":""}],"note":"按卫浴靠近的居室端部划分，入户端归走廊侧，外窗或阳台端归室外侧。"},{"name":"厕所窗户","eligible":38,"valid":10,"note":"目前没有能确认不带窗户的样本。","items":[{"label":"气窗（高窗）","count":1,"share":0.1,"members":"益田312","note":"益田312的高窗位于坐便器和洗手盆上方。","cutoff":"","sources":[{"name":"益田312图集","url":"./#312/data"}]},{"label":"带窗户","count":9,"share":0.9,"members":"黄贝岭双人间（×8），深业颐居套间","note":"黄贝岭双人间有卫浴外窗。深业颐居套间影像中可见窗台、护栏和卷帘。","cutoff":"","sources":[{"name":"黄贝岭双人间图集","url":"./#hbl/data"},{"name":"深业颐居套间图集","url":"./#sy3/data"}]}]},{"name":"走廊类型","eligible":38,"valid":38,"items":[{"label":"外廊","count":8,"share":0.21052631578947367,"members":"安置院带阳台（×4）、Y405（×4）","note":"","cutoff":""},{"label":"内廊","count":30,"share":0.7894736842105263,"members":"益田306（×3）、312、315、316，海滨201、202、309、311，南山街道207、208、209、212，黄贝岭双人间（×8），深业颐居单人间（×3）、双人间（×4）、套间","note":"含深业颐居单人间 4 间（含套间 1 间）和双人间 4 间。","cutoff":""}]},{"name":"阳台设置","eligible":38,"valid":38,"items":[{"label":"有","count":12,"share":0.3157894736842105,"members":"黄贝岭双人间（8 间），安置院带阳台（×4）","note":"仅计居室专属阳台。","cutoff":""},{"label":"无","count":26,"share":0.6842105263157895,"members":"益田306（×3）、312、315、316，海滨201、202、309、311， 南山街道207、208、209、212，深业颐居单人间（×3）、 双人间（×4）、套间，安置院Y405（×4）","note":"Y405窗前区计入室内。","cutoff":""}]},{"name":"床位数量","eligible":38,"valid":38,"items":[{"label":"1 床","count":5,"share":0.13157894736842105,"members":"益田312，深业颐居单人间（×3）、套间","note":"按平面图示数量。","cutoff":""},{"label":"2 床","count":26,"share":0.6842105263157895,"members":"海滨201、309、311，南山街道208、209、212， 黄贝岭双人间（8 间），深业颐居双人间（×4）， 安置院带阳台（×4）、Y405（×4）","note":"","cutoff":""},{"label":"3 床","count":4,"share":0.10526315789473684,"members":"益田306（×3），海滨202","note":"","cutoff":""},{"label":"4 床","count":1,"share":0.02631578947368421,"members":"南山街道207","note":"","cutoff":""},{"label":"5 床","count":2,"share":0.05263157894736842,"members":"益田315、316","note":"益田316含一张推定中床。","cutoff":""}]},{"name":"独立卫生间","eligible":38,"valid":38,"items":[{"label":"有","count":38,"share":1.0,"members":"益田306（×3）、312、315、316，海滨201、202、309、311，南山街道207、208、209、212，黄贝岭双人间（×8），深业颐居单人间（×3）、双人间（×4）、套间，安置院带阳台（×4）、Y405（×4）","note":"海滨201、202、311已确认是独立卫生间。","cutoff":""}]},{"name":"厕浴分区","eligible":38,"valid":38,"items":[{"label":"同室","count":38,"share":1.0,"members":"益田306（×3）、312、315、316，海滨201、202、309、311，南山街道207、208、209、212，黄贝岭双人间（×8），深业颐居单人间（×3）、双人间（×4）、套间，安置院带阳台（×4）、Y405（×4）","note":"坐便和淋浴未分设独立封闭房间。","cutoff":""}],"note":"海滨 311 已计入同室。"},{"name":"建筑布局","eligible":38,"valid":38,"items":[{"label":"集中式","count":6,"share":0.15789473684210525,"members":"益田306（×3）、312、315、316","note":"","cutoff":""},{"label":"鱼骨型","count":8,"share":0.21052631578947367,"members":"安置院带阳台（×4）、Y405（×4）","note":"","cutoff":""},{"label":"直线型","count":16,"share":0.42105263157894735,"members":"黄贝岭双人间（×8），深业颐居单人间（×3）、双人间（×4）、套间","note":"深业颐居 8 间，黄贝岭 8 间。黄贝岭沿用图集判读。","cutoff":""},{"label":"L型","count":4,"share":0.10526315789473684,"members":"海滨201、202、309、311","note":"","cutoff":""},{"label":"Z字型","count":4,"share":0.10526315789473684,"members":"南山街道207、208、209、212","note":"","cutoff":""}],"note":"布局按机构确认，图中按各类布局包含的居室间数统计。"},{"name":"阳台朝向","eligible":12,"valid":12,"items":[{"label":"南","count":8,"share":0.6666666666666666,"members":"黄贝岭双人间（×4），安置院带阳台（×4）","note":"","cutoff":""},{"label":"北","count":4,"share":0.3333333333333333,"members":"黄贝岭双人间（×4）","note":"","cutoff":""}]},{"name":"阳台类型","eligible":12,"valid":12,"items":[{"label":"浅阳台","count":12,"share":1.0,"members":"黄贝岭双人间（8 间），安置院带阳台（×4）","note":"","cutoff":"\u003c 1500 mm"}]}]</script>
+<script>
+(() => {
+  'use strict';
+  const dataset = JSON.parse(document.getElementById('chart-data').textContent);
+  const controls = document.getElementById('controls');
+  const cards = [...document.querySelectorAll('.factor')];
+  const cardViews = cards.map((card, index) => ({
+    card,
+    group: dataset[index],
+    bars: [...card.querySelectorAll('.category')],
+    ticks: [...card.querySelectorAll('.tick')],
+    panel: card.querySelector('.detail'),
+    selected: null
+  }));
+  const percent = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 1, style: 'percent' });
+  let mode = 'count';
+
+  function updateScale(view) {
+    const isShare = mode === 'share';
+    const values = isShare ? ['100%', '75%', '50%', '25%', '0%'] : ['40', '30', '20', '10', '0'];
+    view.ticks.forEach((tick, index) => { tick.textContent = values[index]; });
+    view.card.querySelector('.graph').setAttribute('aria-label', isShare ? '占可判比例' : '数量（间）');
+    view.bars.forEach((bar, index) => {
+      const item = view.group.items[index];
+      bar.style.setProperty('--level', isShare ? item.share : item.count / 40);
+      bar.querySelector('.value').textContent = isShare ? percent.format(item.share) : item.count;
+    });
+  }
+
+  function showDetail(view, index) {
+    const open = view.selected !== index;
+    view.selected = open ? index : null;
+    view.bars.forEach((bar, i) => bar.setAttribute('aria-expanded', String(open && i === index)));
+    view.panel.hidden = !open;
+    if (!open) return;
+    const item = view.group.items[index];
+    view.panel.querySelector('h4').textContent =
+      item.label + '　' + item.count + ' 间（' + percent.format(item.share) + '）';
+    view.panel.querySelector('.members').textContent = item.members;
+    const note = view.panel.querySelector('.note');
+    note.textContent = item.note;
+    note.hidden = !item.note;
+    const links = view.panel.querySelector('.source-links');
+    links.replaceChildren();
+    for (const source of item.sources ?? []) {
+      const link = document.createElement('a');
+      link.href = source.url;
+      link.textContent = source.name;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      links.append(link);
+    }
+    links.hidden = links.childElementCount === 0;
+  }
+
+  controls.hidden = false;
+  controls.addEventListener('click', event => {
+    const button = event.target.closest('button[data-mode]');
+    if (!button || mode === button.dataset.mode) return;
+    mode = button.dataset.mode;
+    controls.querySelectorAll('button').forEach(control =>
+      control.setAttribute('aria-pressed', String(control === button)));
+    cardViews.forEach(updateScale);
+  });
+
+  cardViews.forEach(view => {
+    view.bars.forEach((bar, index) => {
+      bar.disabled = false;
+      bar.addEventListener('click', () => showDetail(view, index));
+    });
+    view.card.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && view.selected !== null) {
+        const current = view.selected;
+        showDetail(view, current);
+        view.bars[current].focus();
+      }
+    });
+  });
+})();
+</script>
+<noscript><style>#chart-help { display: none; }</style></noscript>
+</body>
+</html>
